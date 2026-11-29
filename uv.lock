@@ -2949,7 +2949,7 @@ requires-dist = [
     { name = "polars", marker = "extra == 'experiments'", specifier = ">=1.0.0" },
     { name = "pyarrow", marker = "extra == 'experiments'", specifier = ">=21.0.0" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=9.0.3" },
-    { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=6.0.0" },
+    { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=6.3.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.15.14" },
     { name = "scipy", marker = "extra == 'experiments'", specifier = ">=1.17.1" },
     { name = "sentence-transformers", marker = "extra == 'nlbaseline'", specifier = ">=3.0.0" },

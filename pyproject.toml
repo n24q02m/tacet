@@ -19,7 +19,7 @@ llm = ["google-genai>=1.75.0", "httpx>=0.28.1", "openai>=1.109.1"]
 # all-MiniLM-L6-v2 retrieval for NL strategy baselines; pulled in only for that experiment.
 nlbaseline = ["sentence-transformers>=3.0.0"]
 all = ["tacet[experiments,torch,llm,nlbaseline]"]
-dev = ["pytest>=9.0.3", "pytest-cov>=6.0.0", "ruff>=0.15.14"]
+dev = ["pytest>=9.0.3", "pytest-cov>=6.3.0", "ruff>=0.15.14"]
 
 [project.scripts]
 tacet = "tacet.cli:main"
