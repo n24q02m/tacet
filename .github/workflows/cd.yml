@@ -40,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
-      contents: write
+      contents: read
     outputs:
       released: ${{ steps.release.outputs.released }}
       tag: ${{ steps.release.outputs.tag }}
@@ -56,26 +56,23 @@ jobs:
         with:
           app-id: ${{ vars.CI_APP_ID }}
           private-key: ${{ secrets.CI_APP_KEY }}
+          permission-contents: write
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Checkout as the CI GitHub App (admin role) so PSR can push the
           # version bump + tag past the main branch ruleset (PR + CodeQL rules).
-          token: ${{ steps.app-token.outputs.token }}
+          token: ${{ steps.app-token.outputs.token }} # zizmor: ignore[artipacked]
           fetch-depth: 0
 
-      - uses: n24q02m/better-semantic-release@a73de1a9b877fead3dcb0d5eca6b33bb4fe7d3b5 # v1.14.1
+      # The fork creates and publishes the GitHub Release; nothing attaches assets
+      # afterwards so Immutable Releases can stay enabled (HTTP 422 on post-publish upload).
+      - uses: n24q02m/better-semantic-release@d41a1f201db5de6a912f20291806a56ff6e3ec42 # v1.15.0
         id: release
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
+          github_token: ${{ steps.app-token.outputs.token }}
           prerelease: ${{ env.RELEASE_TYPE == 'beta' }}
           prerelease_token: beta
-
-      - uses: python-semantic-release/publish-action@99d4062dd393b5a7a62c5fe9ed78fb364b5674f2 # v10.7.0
-        if: steps.release.outputs.released == 'true'
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          tag: ${{ steps.release.outputs.tag }}
 
   pages-build:
     if: ${{ inputs.deploy_pages }}
@@ -150,10 +147,15 @@ jobs:
         with:
           bun-version: latest
 
+      - name: Set up Socket Firewall
+        uses: SocketDev/action@ba6de6cc0565af1f42295590380973573297e31f # v1.3.2
+        with:
+          mode: firewall
+
       - name: Build the site
         working-directory: site
         run: |
-          bun install
+          sfw bun install
           bun run build
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

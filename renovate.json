@@ -6,6 +6,7 @@
   "prConcurrentLimit": 5,
   "prHourlyLimit": 3,
   "labels": ["dependencies"],
+  "platformAutomerge": false,
   "rangeStrategy": "bump",
   "lockFileMaintenance": {
     "enabled": true,
@@ -16,6 +17,12 @@
       "description": "Hold every update for 7 days so a malicious or yanked release is caught before it lands",
       "matchPackageNames": ["*"],
       "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "A digest update carries no release timestamp, so under the default timestamp-required its stability-days status would stay pending forever; the hold still applies where the registry gives a timestamp",
+      "matchUpdateTypes": ["digest", "pinDigest"],
+      "minimumReleaseAge": "7 days",
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
     },
     {
       "description": "Auto-merge non-major devDependencies",
