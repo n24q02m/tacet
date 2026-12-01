@@ -2953,7 +2953,7 @@ requires-dist = [
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.15.14" },
     { name = "scipy", marker = "extra == 'experiments'", specifier = ">=1.17.1" },
     { name = "sentence-transformers", marker = "extra == 'nlbaseline'", specifier = ">=3.0.0" },
-    { name = "structlog", marker = "extra == 'experiments'", specifier = ">=25.1.0" },
+    { name = "structlog", marker = "extra == 'experiments'", specifier = ">=25.5.0" },
     { name = "tacet", extras = ["experiments", "torch", "llm", "nlbaseline"], marker = "extra == 'all'" },
     { name = "torch", marker = "extra == 'torch'", specifier = ">=2.13.0" },
 ]
