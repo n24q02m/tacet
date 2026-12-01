@@ -3,6 +3,7 @@
 **A self-distilling neuro-symbolic cascade that amortises LLM cost across knowledge-graph QA and regulatory-compliance checking, with auditable Datalog proof trees.**
 
 [![CI](https://img.shields.io/github/actions/workflow/status/n24q02m/tacet/ci.yml?branch=main&label=CI)](https://github.com/n24q02m/tacet/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/n24q02m/tacet/graph/badge.svg)](https://codecov.io/gh/n24q02m/tacet)
 [![License](https://img.shields.io/github/license/n24q02m/tacet)](LICENSE)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20621240.svg)](https://doi.org/10.5281/zenodo.20621240)
 

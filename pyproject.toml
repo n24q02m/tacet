@@ -55,9 +55,16 @@ markers = [
     "gpu: marks tests that require CUDA GPU hardware",
 ]
 
+[tool.uv]
+exclude-newer = "7 days"
+
 [tool.semantic_release]
 version_toml = ["pyproject.toml:project.version"]
-build_command = ""
+build_command = """
+set -e
+uv lock --upgrade-package tacet
+git add uv.lock
+"""
 commit_message = "chore(release): {version}"
 tag_format = "v{version}"
 
