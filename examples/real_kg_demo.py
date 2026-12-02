@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """TACET on a real knowledge graph — world geography.
 
-Loads `tacet/datasets/worldgeo.json` (15 European countries: capitals, regions,
+Loads `tacet/data/worldgeo.json` (15 European countries: capitals, regions,
 languages, currencies, borders), withholds a few `uses_currency` edges, and
 answers a mixed query workload through the cascade:
 
@@ -23,7 +23,7 @@ from tacet.core.ontology import NodeType, Ontology, RelationType
 from tacet.kge.kge import KGEConfig
 from tacet.llm.teacher import OracleTeacher
 
-DATA = Path(__file__).resolve().parents[1] / "src" / "tacet" / "datasets" / "worldgeo.json"
+DATA = Path(__file__).resolve().parents[1] / "src" / "tacet" / "data" / "worldgeo.json"
 
 
 def build_ontology() -> Ontology:
