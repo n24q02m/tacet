@@ -54,7 +54,7 @@
 
 > **Looking for the published v11 paper code & experiment grid?**
 > This `main` branch contains the streamlined **TACET v2** core and Tier-4 distillation harness.
-> The exact frozen codebase, scripts (`experiments/analyze.py`, `experiments/run_metaqa.py`, `experiments/run_proofwriter.py`, `experiments/run_audit_eval.py`), and LaTeX source (`paper/arxiv-v11/`) for the published **v11** preprint ([doi:10.5281/zenodo.22967233](https://doi.org/10.5281/zenodo.22967233), concept DOI [doi:10.5281/zenodo.20621240](https://doi.org/10.5281/zenodo.20621240)) are preserved verbatim at tag **`v1.8.16`** and branch **`archive/v1-zenodo-v11`**:
+> The exact frozen codebase, scripts (`experiments/analyze.py`, `experiments/run_metaqa.py`, `experiments/run_proofwriter.py`, `experiments/run_audit_eval.py`), and LaTeX source (`paper/arxiv-v11/`) for the published **v11** Zenodo preprint (arXiv source `paper/arxiv-v11/`, [doi:10.5281/zenodo.22967233](https://doi.org/10.5281/zenodo.22967233), concept DOI [doi:10.5281/zenodo.20621240](https://doi.org/10.5281/zenodo.20621240)) are preserved verbatim at tag **`v1.8.16`** and branch **`archive/v1-zenodo-v11`**:
 >
 > ```bash
 > git checkout v1.8.16   # or: git checkout origin/archive/v1-zenodo-v11
@@ -90,10 +90,10 @@ Canonical archival PDF: [doi:10.5281/zenodo.22967233](https://doi.org/10.5281/ze
 
 ## Reproduce the v11 paper
 
-To reproduce the published **v11** manuscript tables, figures, MetaQA runs,
-PrivaCI-Bench compliance runs, and ProofWriter auditability evaluation, check
-out the frozen release tag **`v1.8.16`** (or branch **`archive/v1-zenodo-v11`**)
-first:
+To reproduce the full 8-seed synthetic KGQA grid from the published **v11**
+Zenodo preprint (and access the frozen MetaQA, PrivaCI-Bench, and ProofWriter
+runners), check out tag **`v1.8.16`** (or branch **`archive/v1-zenodo-v11`**)
+first (switch back with `git switch main` for TACET v2):
 
 ```bash
 git checkout v1.8.16
@@ -103,9 +103,10 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
 uv run python experiments/analyze.py --results experiments/results --out paper
 ```
 
-See [`docs/reproduce.md`](docs/reproduce.md) for both the frozen v11 paper
-recipe (`v1.8.16` / `archive/v1-zenodo-v11`) and the TACET v2 core & Tier-4
-harness commands on `main`.
+See [`docs/reproduce.md`](docs/reproduce.md) on `main` for an overview of
+both the frozen v11 paper commands and the TACET v2 core & Tier-4 harness
+(and `docs/reproduce.md` inside tag `v1.8.16` for the full E1–E22 / MetaQA /
+PrivaCI-Bench sweep flags).
 
 ## Why it matters
 
@@ -213,11 +214,12 @@ export/gating modules (legacy v1 experimental/service modules remain frozen on
     documented as inert.
   - PrivaCI-Bench GDPR compliance (3 frontier teachers, 3 seeds): `1.5–2.1x`
     measured cost amortisation via online rule generalisation (`~1.1x` cache).
-- **TACET v2 Tier-4 QLoRA Wave B (`experiments/run_tier4_qlora.py`, `Qwen/Qwen3-1.7B`, 3 seeds):**
-  Documented negative result (`NO-GO`): proof-grounded SFT (Arm B) trails the
-  answer-only baseline (Arm A) on exact match (`0.348` vs `0.400`), while
-  proof+abstention SFT (Arm C) triggers selective-abstention collapse (refusing
-  `54.4%` of answerable deductive queries). See [`experiments/README.md`](experiments/README.md).
+- **TACET v2 Tier-4 QLoRA evaluation (`experiments/run_tier4_qlora.py`, `Qwen/Qwen3-1.7B`, 3 seeds):**
+  Documented negative result (preregistered gate failed): proof-grounded SFT
+  (`Arm B`) trails answer-only SFT (`Arm A`) on exact match (`0.348` vs
+  `0.400`), while proof+abstention SFT (`Arm C`) triggers selective-abstention
+  collapse (refusing `54.4%` of answerable deductive queries). See
+  [`experiments/README.md`](experiments/README.md).
 
 ## Limitations
 

@@ -29,21 +29,24 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
 uv run python experiments/analyze.py --results experiments/results --out paper
 ```
 
-### 1.2 ProofWriter Auditability Benchmark
+### 1.2 ProofWriter Auditability Benchmark (smoke / subset)
 
-Download AllenAI ProofWriter V2020.12.3 into `data/proofwriter/` and run:
+Download AllenAI ProofWriter V2020.12.3 into `data/proofwriter/` and run
+(see `docs/reproduce.md` in tag `v1.8.16` for full-paper flags):
 
 ```bash
 uv run python experiments/run_proofwriter.py --split dev --depths 0 1 2 3 5 --limit 300
 ```
 
-### 1.3 MetaQA Real-LLM Evaluation
+### 1.3 MetaQA Real-LLM Evaluation (smoke / subset)
 
-Clone `https://github.com/yuyuz/MetaQA` into `data/MetaQA` and run (requires
-`--extra llm` and a teacher API key):
+Clone `https://github.com/yuyuz/MetaQA` into `data/MetaQA` and run a subset
+smoke check (requires `--extra llm` and a teacher API key; for the full 3-seed
+controlled Grok 4.3 / 11-teacher ladder and PrivaCI-Bench compliance sweeps,
+use the full `docs/reproduce.md` checked into tag `v1.8.16`):
 
 ```bash
-uv run python experiments/run_metaqa.py --metaqa-root data/MetaQA --hop 1 --limit 200
+uv run --extra llm python experiments/run_metaqa.py --metaqa-root data/MetaQA --hop 1 --limit 200
 ```
 
 ### 1.4 Compiling the v11 LaTeX Manuscript
@@ -84,8 +87,10 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
 # Deterministic CPU dry-run (verifies entity-disjoint export & schema)
 uv run --frozen python experiments/run_tier4_qlora.py --dry-run --arms A B C --seeds 0
 
-# Full GPU run (requires torch, peft, bitsandbytes, transformers, accelerate)
-python experiments/run_tier4_qlora.py \
+# Full GPU run (install QLoRA deps outside base extras, or use uv --with):
+uv run --frozen --extra experiments --extra torch \
+  --with peft --with bitsandbytes --with transformers --with accelerate \
+  python experiments/run_tier4_qlora.py \
   --arms A B C --seeds 0 1 2 \
   --model-id Qwen/Qwen3-1.7B --model-revision 70d244cc86cc \
   --max-seq-len 2560 --max-new-tokens 1536 \
