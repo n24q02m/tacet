@@ -54,7 +54,7 @@
 
 > **Looking for the published v11 paper code & experiment grid?**
 > This `main` branch contains the streamlined **TACET v2** core and Tier-4 distillation harness.
-> The exact frozen codebase, scripts (`experiments/analyze.py`, `run_metaqa.py`, `run_proofwriter.py`, `run_audit_eval.py`), and LaTeX source (`paper/arxiv-v11/`) for the published **v11** preprint ([doi:10.5281/zenodo.22967233](https://doi.org/10.5281/zenodo.22967233), concept DOI [doi:10.5281/zenodo.20621240](https://doi.org/10.5281/zenodo.20621240)) are preserved verbatim at tag **`v1.8.16`** and branch **`archive/v1-zenodo-v11`**:
+> The exact frozen codebase, scripts (`experiments/analyze.py`, `experiments/run_metaqa.py`, `experiments/run_proofwriter.py`, `experiments/run_audit_eval.py`), and LaTeX source (`paper/arxiv-v11/`) for the published **v11** preprint ([doi:10.5281/zenodo.22967233](https://doi.org/10.5281/zenodo.22967233), concept DOI [doi:10.5281/zenodo.20621240](https://doi.org/10.5281/zenodo.20621240)) are preserved verbatim at tag **`v1.8.16`** and branch **`archive/v1-zenodo-v11`**:
 >
 > ```bash
 > git checkout v1.8.16   # or: git checkout origin/archive/v1-zenodo-v11
@@ -98,8 +98,9 @@ first:
 ```bash
 git checkout v1.8.16
 uv sync --all-extras
-python -m tacet.eval.experiment --out experiments/results --seeds 8
-python experiments/analyze.py --results experiments/results --out experiments/results
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  uv run python -m tacet.eval.experiment --out experiments/results --seeds 8
+uv run python experiments/analyze.py --results experiments/results --out paper
 ```
 
 See [`docs/reproduce.md`](docs/reproduce.md) for both the frozen v11 paper
@@ -170,9 +171,9 @@ the single integration point for a real LLM (Gemini, Grok, GPT, etc.).
 ## Try it
 
 ```bash
-python -m tacet.cli demo            # 5 systems on a synthetic benchmark
-python examples/real_kg_demo.py     # the cascade on a real geography KG
-python examples/quickstart.py       # the API in 20 lines
+uv run tacet demo                   # 5 systems on a synthetic benchmark
+uv run python examples/real_kg_demo.py  # the cascade on a real geography KG
+uv run python examples/quickstart.py    # the API in 20 lines
 uv run --all-extras pytest -q       # 286 tests
 ```
 
@@ -196,7 +197,7 @@ export/gating modules (legacy v1 experimental/service modules remain frozen on
 | `cascade/router.py`, `cascade/config.py` | `TACET` — pluggable cascade router, configuration, and consolidation |
 | `eval/benchmark.py`, `eval/baselines.py`, `eval/experiment.py`, `eval/unseen.py`, `eval/metrics.py`, `eval/eval_audit.py`, `eval/rule_precision.py` | Synthetic KGQA grid, unseen-entity benchmark, baselines, entailment and auditability metrics |
 | `data/metaqa.py`, `data/privaci.py`, `data/proofwriter.py` | Dataset loaders for MetaQA, PrivaCI-Bench GDPR compliance, and ProofWriter |
-| `cli/__init__.py` | `tacet` CLI entry point (`python -m tacet.cli demo`) |
+| `cli/__init__.py` | `tacet` CLI entry point (`tacet demo`) |
 
 ## Results and documented negative findings
 

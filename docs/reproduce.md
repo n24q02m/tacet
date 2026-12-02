@@ -24,7 +24,8 @@ From `v1.8.16` / `archive/v1-zenodo-v11`, run:
 ### 1.1 Synthetic KGQA Grid (8 seeds, no external download)
 
 ```bash
-OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1   uv run python -m tacet.eval.experiment --out experiments/results --seeds 8
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  uv run python -m tacet.eval.experiment --out experiments/results --seeds 8
 uv run python experiments/analyze.py --results experiments/results --out paper
 ```
 
@@ -70,9 +71,11 @@ uv sync --all-extras
 ### 2.2 Fast Test Suite and Synthetic Grid
 
 ```bash
-OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1   uv run --frozen pytest -m "not slow and not gpu" -q
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  uv run --frozen pytest -m "not slow and not gpu" -q
 
-OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1   uv run --frozen python -m tacet.eval.experiment --out experiments/results --seeds 8
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  uv run --frozen python -m tacet.eval.experiment --out experiments/results --seeds 8
 ```
 
 ### 2.3 Tier-4 Wave B QLoRA Harness (Dry Run & GPU Run)
@@ -82,7 +85,12 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1   uv run --frozen pyt
 uv run --frozen python experiments/run_tier4_qlora.py --dry-run --arms A B C --seeds 0
 
 # Full GPU run (requires torch, peft, bitsandbytes, transformers, accelerate)
-python experiments/run_tier4_qlora.py   --arms A B C --seeds 0 1 2   --model-id Qwen/Qwen3-1.7B --model-revision 70d244cc86cc   --max-seq-len 2560 --max-new-tokens 1536   --batch-size 1 --grad-accum 16 --eval-batch-size 8   --output-dir experiments/results/tier4_wave_b
+python experiments/run_tier4_qlora.py \
+  --arms A B C --seeds 0 1 2 \
+  --model-id Qwen/Qwen3-1.7B --model-revision 70d244cc86cc \
+  --max-seq-len 2560 --max-new-tokens 1536 \
+  --batch-size 1 --grad-accum 16 --eval-batch-size 8 \
+  --output-dir experiments/results/tier4_wave_b
 ```
 
 Note: The Tier-4 Wave B QLoRA evaluation is a documented negative result
