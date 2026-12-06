@@ -1,15 +1,18 @@
 # Agent Collaboration
 
-Instructions for AI assistants working on TACET, the reference implementation of
-an auditable causal-temporal neuro-symbolic reasoning engine.
+Instructions for AI assistants working on TACET (v2), a self-distilling
+neuro-symbolic cascade with auditable Datalog proof trees. Earlier v1 modules
+(causal, bi-temporal, FCA, serve, experimental) are frozen on tag `v1.8.16` and
+branch `archive/v1-zenodo-v11`.
 
 ## Quick Reference
 
 - Language: Python 3.13 (library supports 3.11+)
 - Package: `tacet` (src layout under `src/tacet/`)
 - Setup: `mise run setup` or `uv sync --all-extras`
-- Test: `uv run pytest`
+- Test: `uv run pytest -m "not slow and not gpu"`
 - Lint: `uv run ruff check .` and `uv run ruff format --check .`
+- README count sync: `uv run python scripts/check_readme_test_count.py`
 - Auto-fix: `uv run ruff check --fix . && uv run ruff format .`
 
 ## Package Layout
@@ -17,32 +20,38 @@ an auditable causal-temporal neuro-symbolic reasoning engine.
 TACET routes each query to the cheapest tier of a three-tier cascade and distils
 the expensive teacher's knowledge down into the cheap tiers online.
 
-- `core/` — `WorldGraph` (typed labeled-property graph), the forward-chaining
-  symbolic rule engine with provenance proof trees, Pearl-framework causal
-  identification, bi-temporal reasoning (Allen relations), the typed ontology,
-  and text-to-graph ingestion primitives.
-- `kge/` — Tier-2 knowledge-graph embeddings: ComplEx link prediction on NumPy
-  plus an optional PyTorch backend (`kge_torch.py`) sharing the same API.
-- `distill/` — the online distillation loop: fact write-back, AMIE-style Horn
-  rule synthesis, KGE augmentation, and FCA / concept-formation baselines.
-- `llm/` — Tier-3 teacher abstractions and real-LLM adapters (Gemini, Grok,
-  GPT) plus oracle/callable teachers used in offline reproducible runs.
-- `cascade/` — the flagship `TACET` router that wires the three tiers together
-  and drives consolidation.
-- `eval/` — the synthetic KGQA benchmark generator, baseline systems, the
-  process-parallel experiment grid, auditability metrics, and the audit harness.
-- `serve/` — the FastAPI service, CLI entry point, env-driven settings, and the
-  cascade config.
-- `data/` — dataset loaders (FB15k-237 / WN18RR layout, MetaQA, ProofWriter) and
-  a curated `worldgeo.json`.
-- `experimental/` — a graph forward-dynamics world model, federation, and a
-  STRIPS-style planner, retained as documented negative-result / exploratory
-  code, not core contributions.
+- `core/` — `WorldGraph` (typed labeled-property graph), typed `Ontology`, and
+  the forward-chaining Datalog `RuleEngine` (`symbolic.py`) with machine-checkable
+  proof trees (`RuleEngine.derivations()`, `entails()`).
+- `tiers/` — modular tier protocol (`Tier`, `TierResult` in `base.py`),
+  `SymbolicTier` (`symbolic.py`), `KGETier` (`kge.py`), `LLMTier` (`llm.py`),
+  and `EntailmentGate` (`gate.py`).
+- `kge/` — Tier-2 knowledge-graph embeddings: `ComplEx` link prediction on NumPy
+  (`kge.py`), optional PyTorch backend (`kge_torch.py`), and text-attributed
+  variant (`kge_textual.py`).
+- `distill/` — the online distillation loop (`Distiller` in `distill.py`): fact
+  write-back, KGE augmentation, AMIE-style Horn rule mining (`amie.py`),
+  compliance rule mining (`compliance_miner.py`), plus offline Tier-4 SFT export
+  (`export.py`) and QLoRA evaluation harness (`tier4_runner.py`).
+- `llm/` — Tier-3 teacher abstractions (`Teacher`, `OracleTeacher`,
+  `CallableTeacher`, `Narrator` in `teacher.py`), metering (`metering.py`), and
+  real-LLM / compliance adapters (`teachers/llm.py`, `teachers/compliance.py`).
+- `cascade/` — cost constants & hyperparameters (`TIER_COST`, `TIER_LATENCY_MS`,
+  `CascadeConfig` in `config.py`) and the `TACET` cascade router (`router.py`).
+- `eval/` — benchmark generator (`benchmark.py`), baseline systems (`baselines.py`),
+  process-parallel experiment grid (`experiment.py`), auditability metrics
+  (`eval_audit.py`), rule precision (`rule_precision.py`), unseen-entity eval
+  (`unseen.py`), and reporting metrics (`metrics.py`).
+- `data/` — dataset loaders (`metaqa.py`, `proofwriter.py`, `privaci.py`,
+  `privaci_graph.py`, `privaci_vocab.py` / `privaci_vocab.json`) and curated
+  `worldgeo.json`.
+- `cli/` — command-line entry point (`tacet` / `tacet demo` / `tacet experiment`
+  in `__init__.py`).
 
 ## Conventions
 
 - Match the existing style of each file. TACET uses upper-case index names
-  (`H`, `T`, `R`, `X`, `A`, `B`) in the KGE and FCA modules to mirror the
+  (`H`, `T`, `R`, `X`, `A`, `B`) in the KGE and rule modules to mirror
   mathematical notation; these are whitelisted in `pyproject.toml` per-file
   ruff ignores. Do not "fix" them.
 - Keep changes surgical: every changed line should trace to the task. No
