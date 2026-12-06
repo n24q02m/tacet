@@ -17,7 +17,7 @@ experiments = ["matplotlib>=3.10.9", "polars>=1.44.2", "scipy>=1.17.1", "pyarrow
 torch = ["torch>=2.13.0"]
 llm = ["google-genai>=1.75.0", "httpx>=0.28.1", "openai>=1.109.1"]
 # all-MiniLM-L6-v2 retrieval for NL strategy baselines; pulled in only for that experiment.
-nlbaseline = ["sentence-transformers>=3.0.0"]
+nlbaseline = ["sentence-transformers>=3.4.1"]
 all = ["tacet[experiments,torch,llm,nlbaseline]"]
 dev = ["pytest>=9.0.3", "pytest-cov>=6.3.0", "ruff>=0.15.14"]
 
