@@ -24,5 +24,5 @@ can expect an acknowledgement within a few days.
 ## Scope
 
 This repository contains research code and no production secrets. No API keys,
-tokens, or credentials are committed; configuration is read from environment
-variables at runtime (see `tacet.serve.settings`).
+tokens, or credentials are committed; LLM teacher credentials and runtime
+configuration are read from environment variables at runtime.
