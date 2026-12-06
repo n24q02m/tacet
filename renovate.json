@@ -72,6 +72,13 @@
       "matchDepNames": ["python"],
       "enabled": false,
       "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "Keep requires-python floor managed manually so Renovate does not drop Python 3.11/3.12 support",
+      "matchManagers": ["pep621"],
+      "matchDepNames": ["python"],
+      "enabled": false,
+      "minimumReleaseAge": "7 days"
     }
   ],
   "semanticCommits": "enabled",
