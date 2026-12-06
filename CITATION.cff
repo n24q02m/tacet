@@ -5,7 +5,7 @@ authors:
   - family-names: "Nguyen"
     given-names: "Quang Minh"
     email: "quangminh2402.dev@gmail.com"
-    # orcid: "https://orcid.org/0000-0000-0000-0000"  # add once registered
+    orcid: "https://orcid.org/0009-0004-3909-7644"
 abstract: >-
   TACET is a self-distilling neuro-symbolic cascade that amortises LLM cost in
   knowledge-graph question answering. Each query is routed through a sound
@@ -44,6 +44,7 @@ preferred-citation:
   authors:
     - family-names: "Nguyen"
       given-names: "Quang Minh"
+      orcid: "https://orcid.org/0009-0004-3909-7644"
   doi: 10.5281/zenodo.20621240
   year: 2026
   publisher:

@@ -1,89 +1,68 @@
-# TACET architecture
+# TACET architecture (v2)
 
-TACET is an auditable causal-temporal neuro-symbolic reasoning engine. It answers
-knowledge-graph questions through a three-tier cascade and distils teacher
-knowledge down into the cheap, sound tiers as a workload streams. This document
-is a one-page map of the engine; every component below names the module that
-implements it.
+TACET is a self-distilling neuro-symbolic cascade with auditable Datalog proof
+trees. It answers knowledge-graph and compliance queries through a three-tier
+cascade and distils teacher knowledge down into cheap, sound tiers as a
+workload streams. This document maps every live component in `src/tacet/`.
+
+> **v1 archival note:** Earlier v1 modules (causal SCMs, bi-temporal interval
+> queries, FCA concept formation, FastAPI `serve`, and `experimental/` world
+> models) are preserved for reproducibility of the v11 preprint on tag
+> `v1.8.16` and branch `archive/v1-zenodo-v11`.
 
 ## The three-tier cascade
 
-The cascade is the flagship router, `TACET`, in `tacet.cascade.router`. Every query
-is routed to the cheapest tier that can answer it; a tier that cannot answer
+The flagship router `TACET` lives in `tacet.cascade.router`. Every query is
+routed to the cheapest tier that can answer it; a tier that cannot answer
 abstains and the query falls through to the next.
 
-- **Tier 1 — symbolic** (`tacet.core.symbolic`). A forward-chaining Datalog rule
-  engine (`RuleEngine`, `Rule`) computes the deductive closure over the graph and
-  attaches a **machine-checkable proof tree** to every answer (provenance: each
-  step reduces to a base fact or a named rule). The tier *abstains* rather than
-  guess, which is what keeps its answers sound and auditable.
-- **Tier 2 — KGE link prediction** (`tacet.kge`). A ComplEx embedding (`ComplEx`,
-  NumPy backend in `kge.py`, optional PyTorch backend in `kge_torch.py`,
-  text-attributed seam in `kge_textual.py`) predicts missing edges, calibrated and
-  verified against the ontology gate before an answer is accepted. Abstains below
-  a confidence threshold.
-- **Tier 3 — LLM teacher** (`tacet.llm`). A pluggable teacher answers anything the
-  cheap tiers could not. `tacet.llm.teacher` defines the `Teacher` protocol plus
-  `OracleTeacher` / `CallableTeacher` / `Narrator`; `tacet.llm.teachers.llm` wraps
-  real LLMs (`GeminiTeacher`, `GrokTeacher`, `FallbackChainTeacher`). Tier-3
-  answers feed the distillation loop.
+- **Tier 1 — symbolic** (`tacet.tiers.symbolic`, backed by `tacet.core.symbolic`).
+  A forward-chaining Datalog engine (`RuleEngine`, `Rule`) computes deductive
+  closure over `WorldGraph` and attaches a **machine-checkable proof tree**
+  via `RuleEngine.derivations()` / `RuleEngine.entails()` (each step reduces to
+  base facts or named rules).
+- **Tier 2 — KGE link prediction** (`tacet.tiers.kge`, backed by `tacet.kge`).
+  A `ComplEx` model (NumPy backend in `kge.py`, optional PyTorch backend in
+  `kge_torch.py`, text-attributed seam in `kge_textual.py`) predicts missing
+  edges, checked against ontology constraints and optionally wrapped by
+  `EntailmentGate` (`tacet.tiers.gate`). Abstains below `l2_threshold`.
+- **Tier 3 — LLM teacher** (`tacet.tiers.llm`, backed by `tacet.llm`). A
+  pluggable `Teacher` answers queries missed by Tiers 1–2. `tacet.llm.teacher`
+  defines `Teacher`, `OracleTeacher`, `CallableTeacher`, and `Narrator`;
+  `tacet.llm.teachers.llm` wraps LLM APIs (`GeminiTeacher`, `GrokTeacher`,
+  `FallbackChainTeacher`), `tacet.llm.teachers.compliance` supports compliance
+  tasks, and `tacet.llm.metering` tracks token/cost metering.
 
-Per-tier cost and latency constants live in `tacet.serve.config` (`TIER_COST`,
-`TIER_LATENCY_MS`, `CascadeConfig`). An `Answer` carries `(tier, answers, proof,
-cost)`.
+Per-tier cost and latency model constants (`TIER_COST`, `TIER_LATENCY_MS`) and
+cascade hyperparameters (`CascadeConfig`) live in `tacet.cascade.config`. An
+`Answer` carries `(head, relation, tier, answers, text, confidence, cost,
+latency_ms, proof, note, grounded)`.
 
-## Causal identification layer
+## Online & offline distillation
 
-`tacet.core.causal` implements Pearl-framework structural causal models
-(`CausalModel`, `Variable`): observation / intervention (`do`) / counterfactuals
-(via abduction-action-prediction), plus identification machinery —
-`backdoor_set`, the front-door criterion, and instrumental-variable detection,
-with bidirected edges for semi-Markovian models.
+`tacet.distill` transfers knowledge down the cascade so blended query cost
+approaches the symbolic floor over time:
 
-## Bi-temporal layer
-
-`tacet.core.temporal` adds `valid_from` / `valid_to` validity intervals to edges
-and a `TemporalEngine` for time-sliced queries (`slice_at`, `slice_between`),
-`TemporalQuery`, and the full set of Allen interval relations (`allen_relation`,
-`temporal_edge`).
-
-## Online rule distillation
-
-`tacet.distill` moves knowledge *down* the cascade so the blended cost drifts
-toward the symbolic floor over time (`Distiller`, `mine_rules` in `distill.py`):
-
-- **fact write-back** — a teacher answer becomes a graph edge (exact repeats then
-  drop to Tier 1);
-- **rule synthesis** — an AMIE-style miner (`tacet.distill.amie`) induces Horn
-  rules from teacher answers, so a whole *pattern* — not just one fact — drops to
-  the sound Tier 1; this is what lets TACET generalise to unseen entities where a
-  cache cannot;
-- **KGE augmentation** — teacher facts join Tier-2's training set;
-- **concept / ontology formation** — `tacet.distill.concepts`
-  (`induce_node_types`, `induce_relations`, `revise_ontology`) and the
-  `tacet.distill.fca` (Formal Concept Analysis) baseline.
+- **Online distillation loop** (`Distiller`, `mine_rules` in
+  `tacet.distill.distill`):
+  - **fact write-back** — stores teacher answers as graph edges so repeats hit
+    Tier 1;
+  - **KGE augmentation** — adds teacher triples to Tier-2 training;
+  - **rule synthesis** — AMIE-style Horn rule mining (`tacet.distill.amie`) and
+    compliance rule mining (`tacet.distill.compliance_miner`) promote recurring
+    patterns to Tier 1 rules so queries generalise to unseen entities.
+- **Offline Tier-4 student export** (`tacet.distill.export`,
+  `tacet.distill.tier4_runner`): 3-arm SFT exporter (`ExportRecord` with strict
+  fail-closed `EntityLeakageError` checks) and QLoRA evaluation harness.
 
 ## Supporting modules
 
-- `tacet.core.graph` — `WorldGraph`, a typed labeled-property graph with loaders.
-- `tacet.core.ontology` — typed `Ontology`, axioms, induction, the Tier-2
-  verification gate.
-- `tacet.core.ingest` — text-to-graph extractors (`RuleBasedExtractor`,
-  `CallableExtractor`) and `KGBuilder` with PII redaction.
-- `tacet.eval` — auditability metrics (`eval_audit`: proof validity / coverage),
-  the synthetic KGQA benchmark (`benchmark`), baseline systems (`baselines`), the
-  process-parallel experiment grid (`experiment`), and Prometheus collectors
-  (`metrics`, exposed via the `/metrics` endpoint of the service).
-- `tacet.data` — dataset loaders: `metaqa`, `proofwriter`, and the curated
-  `worldgeo.json`.
-- `tacet.serve` — the FastAPI service (`server`), the `tacet` CLI (`cli`),
-  env-driven `Settings` (`settings`), and `CascadeConfig` (`config`).
-
-## experimental/ (negative result)
-
-`tacet.experimental` is **not** part of the paper's core contribution. It retains a
-graph forward-dynamics forecaster (a Dreamer-style RSSM in
-`tacet.experimental.dynamics`) together with the `WorldModel` protocol seam
-(`worldmodel`), a STRIPS-style planner (`agent`), episodic memory (`episodic`),
-and a multi-writer federation prototype (`federation`). These are documented and
-shipped for reproducibility of the reported negative result, not as features.
+- `tacet.core.graph` — `WorldGraph`, typed labeled-property graph with loaders.
+- `tacet.core.ontology` — typed `Ontology`, axioms, induction, and checks.
+- `tacet.core.symbolic` — `Rule`, `RuleEngine`, derivations, and entailment checks.
+- `tacet.data` — dataset loaders (`metaqa`, `proofwriter`, `privaci`,
+  `privaci_graph`, `privaci_vocab` / `privaci_vocab.json`, and `worldgeo.json`).
+- `tacet.eval` — benchmark generator (`benchmark`), baselines (`baselines`),
+  process-parallel experiment grid (`experiment`), auditability metrics
+  (`eval_audit`), `metrics`, `rule_precision`, and `unseen` entity evaluation.
+- `tacet.cli` — CLI entry point (`tacet demo`, `tacet experiment`).
