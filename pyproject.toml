@@ -9,17 +9,17 @@ license-files = ["LICENSE"]
 authors = [{ name = "Nguyen Quang Minh", email = "quangminh2402.dev@gmail.com" }]
 keywords = ["neuro-symbolic", "knowledge-graph", "datalog", "proof-trees", "auditable-ai", "rule-distillation", "llm-cascade", "cost-amortization", "kgqa", "llm"]
 dependencies = [
-    "numpy>=1.26.4",
+    "numpy>=2.5.5",
 ]
 
 [project.optional-dependencies]
-experiments = ["matplotlib>=3.10.9", "polars>=1.44.2", "scipy>=1.17.1", "pyarrow>=21.0.0", "structlog>=25.5.0"]
-torch = ["torch>=2.13.0"]
-llm = ["google-genai>=1.75.0", "httpx>=0.28.1", "openai>=1.109.1"]
+experiments = ["matplotlib>=3.11.2", "polars>=2.2.0", "scipy>=1.18.1", "pyarrow>=26.0.1", "structlog>=26.1.0"]
+torch = ["torch>=2.15.0"]
+llm = ["google-genai>=3.7.0", "httpx>=0.29.0", "openai>=3.65.0"]
 # all-MiniLM-L6-v2 retrieval for NL strategy baselines; pulled in only for that experiment.
-nlbaseline = ["sentence-transformers>=3.4.1"]
+nlbaseline = ["sentence-transformers>=6.3.0"]
 all = ["tacet[experiments,torch,llm,nlbaseline]"]
-dev = ["pytest>=9.0.3", "pytest-cov>=6.3.0", "ruff>=0.15.14"]
+dev = ["pytest>=9.2.0", "pytest-cov>=7.1.0", "ruff>=0.17.6"]
 
 [project.scripts]
 tacet = "tacet.cli:main"
