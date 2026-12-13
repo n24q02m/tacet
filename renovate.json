@@ -7,9 +7,12 @@
   "prHourlyLimit": 3,
   "labels": ["dependencies"],
   "platformAutomerge": false,
-  "rangeStrategy": "bump",
+  "rangeStrategy": "update-lockfile",
+  "vulnerabilityAlerts": {
+    "enabled": true
+  },
   "lockFileMaintenance": {
-    "enabled": true,
+    "enabled": false,
     "schedule": ["before 5am"]
   },
   "packageRules": [
@@ -23,29 +26,6 @@
       "matchUpdateTypes": ["digest", "pinDigest"],
       "minimumReleaseAge": "7 days",
       "minimumReleaseAgeBehaviour": "timestamp-optional"
-    },
-    {
-      "description": "Auto-merge non-major devDependencies",
-      "matchDepTypes": ["devDependencies"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "automerge": true,
-      "automergeType": "pr",
-      "minimumReleaseAge": "7 days"
-    },
-    {
-      "description": "Auto-merge patch production dependencies",
-      "matchDepTypes": ["dependencies"],
-      "matchUpdateTypes": ["patch"],
-      "automerge": true,
-      "automergeType": "pr",
-      "minimumReleaseAge": "7 days"
-    },
-    {
-      "description": "Group all non-major updates",
-      "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "non-major dependencies",
-      "groupSlug": "non-major",
-      "minimumReleaseAge": "7 days"
     },
     {
       "description": "Pin GitHub Actions to SHA for security",
@@ -79,6 +59,11 @@
       "matchDepNames": ["python"],
       "enabled": false,
       "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "Maintenance-freeze: pause routine non-security updates (vulnerabilityAlerts remain enabled)",
+      "matchUpdateTypes": ["major", "minor", "patch", "pin", "pinDigest", "digest"],
+      "enabled": false
     }
   ],
   "semanticCommits": "enabled",
